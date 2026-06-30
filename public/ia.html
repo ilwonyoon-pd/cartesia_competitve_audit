@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IA Flow Graph — Audit Autopilot</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="ia.css">
+</head>
+<body class="ia-body">
+
+  <header class="ia-header">
+    <div class="ia-header-left">
+      <span class="ia-logo">Audit Autopilot</span>
+      <nav class="ia-nav">
+        <a href="/" class="ia-nav-link">Gallery</a>
+        <a href="/ia.html" class="ia-nav-link active">IA Flow</a>
+      </nav>
+    </div>
+    <div class="ia-header-right">
+      <select class="ia-company-select" id="company-select"></select>
+      <div class="ia-vp-toggle" id="vp-toggle">
+        <button class="ia-vp-btn active" data-vp="desktop">🖥 Desktop</button>
+        <button class="ia-vp-btn" data-vp="mobile">📱 Mobile</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Infinite canvas -->
+  <div class="graph-viewport" id="graph-viewport">
+    <div class="graph-world" id="graph-world">
+      <svg class="graph-svg" id="graph-svg"></svg>
+      <div class="graph-nodes-layer" id="graph-nodes-layer"></div>
+    </div>
+    <div class="graph-empty" id="graph-empty" style="display:none">Loading…</div>
+  </div>
+
+  <!-- Controls -->
+  <div class="graph-controls">
+    <button class="graph-ctrl-btn" id="ctrl-zoom-in" title="Zoom in">+</button>
+    <button class="graph-ctrl-btn" id="ctrl-zoom-out" title="Zoom out">−</button>
+    <button class="graph-ctrl-btn graph-ctrl-fit" id="ctrl-fit" title="Fit all">⊡</button>
+  </div>
+
+  <!-- Lightbox -->
+  <div class="ia-lightbox" id="lightbox">
+    <div class="ia-lightbox-bg" id="lightbox-bg"></div>
+    <div class="ia-lightbox-content">
+      <div class="ia-lightbox-img-panel">
+        <img class="ia-lightbox-img" id="lightbox-img" src="" alt="">
+      </div>
+      <div class="ia-lightbox-meta" id="lightbox-meta"></div>
+      <button class="ia-lb-close" id="lightbox-close">✕</button>
+    </div>
+  </div>
+
+  <script src="ia.js"></script>
+</body>
+</html>
