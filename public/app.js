@@ -238,6 +238,7 @@ function openModal(key) {
   state.modalKey = key;
   renderModal();
   document.getElementById('modal-overlay').classList.add('open');
+  resetZoom();
 }
 
 function closeModal() {
@@ -399,6 +400,57 @@ document.getElementById('modal-close-float').addEventListener('click', closeModa
 
 document.getElementById('modal-overlay').addEventListener('click', e => {
   if (e.target === e.currentTarget) closeModal();
+});
+
+// ── Zoom ──────────────────────────────────────────────────────────────────────
+const imagePanel = document.getElementById('modal-image-panel');
+const imageWrap  = document.getElementById('modal-image-wrap');
+const zoomBadge  = document.getElementById('zoom-badge');
+let zoom = 1;
+let fitWidth = 0;
+let badgeTimer = null;
+
+function showBadge() {
+  zoomBadge.textContent = `${Math.round(zoom * 100)}%`;
+  zoomBadge.classList.add('visible');
+  clearTimeout(badgeTimer);
+  badgeTimer = setTimeout(() => zoomBadge.classList.remove('visible'), 1200);
+}
+
+function setZoom(z, pivotX, pivotY) {
+  if (!fitWidth) fitWidth = imageWrap.offsetWidth;
+  const oldScrollL = imagePanel.scrollLeft;
+  const oldScrollT = imagePanel.scrollTop;
+  const ratio = z / zoom;
+  zoom = Math.min(Math.max(z, 0.25), 8);
+  imageWrap.style.width = zoom === 1 ? '' : (fitWidth * zoom) + 'px';
+  if (pivotX !== undefined) {
+    imagePanel.scrollLeft = (oldScrollL + pivotX) * ratio - pivotX;
+    imagePanel.scrollTop  = (oldScrollT + pivotY) * ratio - pivotY;
+  }
+  showBadge();
+}
+
+function resetZoom() {
+  zoom = 1; fitWidth = 0;
+  imageWrap.style.width = '';
+  imagePanel.scrollTop = 0;
+  imagePanel.scrollLeft = 0;
+}
+
+imagePanel.addEventListener('wheel', e => {
+  if (!state.modalKey) return;
+  e.preventDefault();
+  const rect = imagePanel.getBoundingClientRect();
+  setZoom(zoom + (e.deltaY > 0 ? -0.15 : 0.15), e.clientX - rect.left, e.clientY - rect.top);
+}, { passive: false });
+
+imagePanel.addEventListener('dblclick', e => {
+  if (!state.modalKey) return;
+  const rect = imagePanel.getBoundingClientRect();
+  zoom === 1
+    ? setZoom(2, e.clientX - rect.left, e.clientY - rect.top)
+    : resetZoom();
 });
 
 init();
