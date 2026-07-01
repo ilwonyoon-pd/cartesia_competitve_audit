@@ -125,6 +125,38 @@ module.exports = {
 
     // ─────────────────────────────────────────────────────────────────────
     {
+      id: 'vapi',
+      name: 'Vapi',
+      loginUrl: 'https://dashboard.vapi.ai',
+
+      viewports: [
+        { name: 'desktop', width: 1440, height: 900 },
+        { name: 'mobile',  width: 390,  height: 844 },
+      ],
+
+      onboarding: {
+        startUrl: 'https://dashboard.vapi.ai',
+        goal: `Complete the Vapi onboarding wizard and reach the main dashboard.
+- Fill any name/company fields with "Alex Kim" / "Acme AI"
+- For use-case or role questions, pick any option or skip
+- Stop when you reach the main Vapi dashboard`,
+      },
+
+      dashboardSections: [
+        { id: 'dashboard', name: 'Dashboard', startUrl: 'https://dashboard.vapi.ai' },
+      ],
+
+      featureSections: [
+        { id: 'features', name: 'Features', startUrl: 'https://dashboard.vapi.ai' },
+      ],
+
+      urlCaptures: [
+        { id: 'pricing', name: 'Pricing', url: 'https://vapi.ai/pricing' },
+      ],
+    },
+
+    // ─────────────────────────────────────────────────────────────────────
+    {
       id: 'heygen',
       name: 'HeyGen',
       loginUrl: 'https://app.heygen.com/login',
@@ -147,6 +179,38 @@ module.exports = {
       ],
       urlCaptures: [
         { id: 'pricing', name: 'Pricing', url: 'https://www.heygen.com/pricing' },
+      ],
+    },
+
+    // ─────────────────────────────────────────────────────────────────────
+    {
+      id: 'cartesia',
+      name: 'Cartesia',
+      loginUrl: 'https://play.cartesia.ai/sign-in',
+
+      viewports: [
+        { name: 'desktop', width: 1440, height: 900 },
+        { name: 'mobile',  width: 390,  height: 844 },
+      ],
+
+      onboarding: {
+        startUrl: 'https://play.cartesia.ai/sign-up',
+        goal: `Complete the Cartesia onboarding and reach the playground.
+- Fill any name/company fields with "Alex Kim" / "Acme AI"
+- For use-case or role questions, pick any option or skip
+- Stop when you reach the main playground (URL no longer contains "onboarding")`,
+      },
+
+      dashboardSections: [
+        { id: 'dashboard', name: 'Dashboard', startUrl: 'https://play.cartesia.ai' },
+      ],
+
+      featureSections: [
+        { id: 'features', name: 'Features', startUrl: 'https://play.cartesia.ai' },
+      ],
+
+      urlCaptures: [
+        { id: 'pricing', name: 'Pricing', url: 'https://cartesia.ai/pricing' },
       ],
     },
   ],
