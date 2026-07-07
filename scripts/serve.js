@@ -3,8 +3,8 @@
 // Usage: node scripts/serve.js
 
 const express = require('express');
-const fs = require('fs');
-const path = require('path');
+const fs      = require('fs');
+const path    = require('path');
 
 const app  = express();
 const PORT = process.env.PORT || 3000;
@@ -13,7 +13,7 @@ const flowsJsonPath  = path.join(ROOT, 'data', 'flows.json');
 const publicDir      = path.join(ROOT, 'public');
 const screenshotsDir = path.join(ROOT, 'data', 'screenshots');
 
-app.use(express.json());
+app.use(express.json({ limit: '20mb' }));
 app.use(express.static(publicDir));
 app.use('/screenshots', express.static(screenshotsDir));
 
@@ -140,7 +140,91 @@ app.patch('/api/screenshots/:key', (req, res) => {
   res.json(data.screenshots[key]);
 });
 
+// ── Extension capture endpoint ────────────────────────────────────────────────
+// Infer company from URL using competitors.config
+function inferCompany(url) {
+  if (!url) return { id: 'unknown', name: 'Unknown' };
+  try {
+    const config = require('../competitors.config');
+    for (const c of config.companies) {
+      const domains = [c.loginUrl, ...(c.dashboardSections || []).map(s => s.startUrl)]
+        .map(u => { try { return new URL(u).hostname; } catch { return ''; } });
+      if (domains.some(d => d && url.includes(d))) return { id: c.id, name: c.name };
+    }
+    // Fallback: use hostname as id
+    const hostname = new URL(url).hostname.replace(/^www\./, '').split('.')[0];
+    return { id: hostname, name: hostname };
+  } catch {
+    return { id: 'unknown', name: 'Unknown' };
+  }
+}
+
+// Infer sidebar nav section from URL path (first non-empty path segment)
+function inferSection(url) {
+  try {
+    const segment = new URL(url).pathname.split('/').filter(Boolean)[0];
+    return segment || 'general';
+  } catch {
+    return 'general';
+  }
+}
+
+function toSectionName(slug) {
+  return slug.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+}
+
+app.post('/api/capture', (req, res) => {
+  const { dataUrl, url, title, timestamp } = req.body;
+  if (!dataUrl) return res.status(400).json({ error: 'dataUrl required' });
+
+  const base64   = dataUrl.replace(/^data:image\/\w+;base64,/, '');
+  const company  = inferCompany(url);
+  const section  = inferSection(url);
+  const sectionName = toSectionName(section);
+  const viewport = req.body.viewport || 'desktop';
+
+  // Save to data/screenshots/<company>/<section>/
+  const flowDir  = path.join(screenshotsDir, company.id, section);
+  fs.mkdirSync(flowDir, { recursive: true });
+
+  const ts       = (timestamp || new Date().toISOString()).replace(/[:.]/g, '-').slice(0, 19);
+  const filename = `${ts}_${viewport}.png`;
+  const filePath = path.join(flowDir, filename);
+  fs.writeFileSync(filePath, Buffer.from(base64, 'base64'));
+
+  const data = fs.existsSync(flowsJsonPath)
+    ? JSON.parse(fs.readFileSync(flowsJsonPath, 'utf8'))
+    : { screenshots: {} };
+
+  const key = `${company.id}/${section}/${filename}`;
+  data.screenshots[key] = {
+    company:      company.id,
+    companyName:  company.name,
+    flow:         section,
+    flowName:     sectionName,
+    section:      sectionName,
+    phase:        'feature',
+    sequence:     0,
+    filename,
+    path:         `screenshots/${company.id}/${section}/${filename}`,
+    url:          url || '',
+    description:  title || filename,
+    capturedAt:   timestamp || new Date().toISOString(),
+    viewport:     viewport,
+    viewportWidth: viewport === 'mobile' ? 390 : 1440,
+    screenType:   'page',
+    modalOf:      null,
+    modalName:    null,
+    classification: null,
+  };
+
+  fs.writeFileSync(flowsJsonPath, JSON.stringify(data, null, 2));
+  console.log(`[capture] ${key}`);
+  res.json({ key, company: company.id, section, viewport, filename, url });
+});
+
 app.listen(PORT, () => {
   console.log(`Gallery   → http://localhost:${PORT}`);
   console.log(`IA map    → http://localhost:${PORT}/ia.html`);
+  console.log(`Capture   → POST http://localhost:${PORT}/api/capture`);
 });

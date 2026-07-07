@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "Audit Autopilot",
+  "version": "1.0",
+  "description": "Capture screenshots for competitor UI audit. Press Cmd+Shift+S to capture.",
+  "permissions": ["activeTab", "tabs", "scripting", "debugger"],
+  "host_permissions": ["http://localhost:3000/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Audit Autopilot",
+    "default_icon": { "32": "icon32.png" }
+  },
+  "icons": { "32": "icon32.png" },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "mac": "Command+Shift+S",
+        "default": "Ctrl+Shift+S"
+      },
+      "description": "Capture current tab screenshot"
+    }
+  }
+}

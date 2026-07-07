@@ -357,11 +357,31 @@ body {
   min-width: 0;
   background: #080808;
   overflow: auto;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
   padding: 20px;
+  position: relative;
+  cursor: default;
 }
+
+.modal-image-wrap {
+  display: block;
+  margin: 0 auto;
+}
+
+.zoom-badge {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0,0,0,0.55);
+  color: #fff;
+  font: 600 12px/1 system-ui,sans-serif;
+  padding: 4px 10px;
+  border-radius: 20px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.zoom-badge.visible { opacity: 1; }
 
 /* ── Modal viewport switch ──────────────────────── */
 .modal-vp-switch {
@@ -408,11 +428,13 @@ body {
 .modal-close-btn:hover { background: rgba(255,255,255,0.14); }
 
 .modal-image {
+  display: block;
+  width: 100%;
   max-width: 100%;
-  max-height: calc(100vh - 40px);
   border-radius: 4px;
   box-shadow: 0 4px 24px rgba(0,0,0,0.4);
-  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
 .modal-meta-panel {
